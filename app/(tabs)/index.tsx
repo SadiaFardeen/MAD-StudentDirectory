@@ -2,10 +2,16 @@ import { FlatList, StyleSheet, Text, View } from "react-native";
 import StudentItem from "@/components/student-item"; 
 import { Student, STUDENTS } from "@/data/students"; 
 import SearchBar from "@/components/search-bar"; 
+import StudentDetail from "@/components/student-detail"; 
 import { useState } from "react"; 
 
 export default function HomeScreen() { 
     const [query, setQuery] = useState<string>(""); 
+    const [selectedStudent, setSelectedStudent] = useState<Student | null>(null); 
+
+    const handleSelect = (student: Student) => { 
+        setSelectedStudent((prev) => (prev?.id === student.id ? null : student)); 
+    }; 
 
     const filtered = STUDENTS.filter((s) => { 
         return ( 
@@ -25,13 +31,21 @@ export default function HomeScreen() {
             <FlatList 
                 data={filtered} 
                 keyExtractor={(item) => item.id} 
-                renderItem={({ item }) => <StudentItem student={item} onPress={() => {}} isSelected={false} />} 
+                renderItem={({ item }) => (
+                    <StudentItem 
+                        student={item} 
+                        onPress={() => handleSelect(item)} 
+                        isSelected={selectedStudent?.id === item.id} 
+                    />
+                )} 
                 ListEmptyComponent={ 
                     <View style={styles.empty}> 
                         <Text style={styles.emptyText}>No students match "{query}"</Text> 
                     </View> 
                 } 
             /> 
+
+            {selectedStudent && <StudentDetail student={selectedStudent} />} 
         </View> 
     ); 
 } 
