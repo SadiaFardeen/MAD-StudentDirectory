@@ -1,73 +1,85 @@
-import { StyleSheet, View } from "react-native"; 
-
-
+import { FlatList, StyleSheet, Text, View } from "react-native"; 
 import StudentItem from "@/components/student-item"; 
-
-
-
-import { STUDENTS } from "@/data/students"; 
-
- 
+import { Student, STUDENTS } from "@/data/students"; 
+import SearchBar from "@/components/search-bar"; 
+import { useState } from "react"; 
 
 export default function HomeScreen() { 
+    const [query, setQuery] = useState<string>(""); 
+
+    const filtered = STUDENTS.filter((s) => { 
+        return ( 
+            s.name.toLowerCase().includes(query.toLowerCase()) || 
+            s.department.toLowerCase().includes(query.toLowerCase()) 
+        ); 
+    }); 
 
     return ( 
-
-
         <View style={styles.container}> 
+            <View style={styles.titleBar}> 
+                <Text style={styles.title}>Student Directory</Text> 
+            </View> 
 
-            {STUDENTS.map((student) => ( 
+            <SearchBar value={query} onChangeText={setQuery} /> 
 
-                <StudentItem key={student.id} student={student} onPress={() => {}} isSelected={false} /> 
-
-            ))} 
-
+            <FlatList 
+                data={filtered} 
+                keyExtractor={(item) => item.id} 
+                renderItem={({ item }) => <StudentItem student={item} onPress={() => {}} isSelected={false} />} 
+                ListEmptyComponent={ 
+                    <View style={styles.empty}> 
+                        <Text style={styles.emptyText}>No students match "{query}"</Text> 
+                    </View> 
+                } 
+            /> 
         </View> 
-
     ); 
-
 } 
 
- 
-
 const styles = StyleSheet.create({ 
-
     container: { 
-
         flex: 1, 
-
+        backgroundColor: "#F0F4F8", 
     }, 
-
     titleContainer: { 
-
         flexDirection: "row", 
-
         alignItems: "center", 
-
         gap: 8, 
-
     }, 
-
     stepContainer: { 
-
         gap: 8, 
-
         marginBottom: 8, 
-
     }, 
-
     reactLogo: { 
-
         height: 178, 
-
         width: 290, 
-
         bottom: 0, 
-
         left: 0, 
-
         position: "absolute", 
-
     }, 
-
-}); 
+    titleBar: { 
+        flexDirection: "row", 
+        justifyContent: "space-between", 
+        alignItems: "center", 
+        paddingHorizontal: 16, 
+        paddingVertical: 14, 
+        backgroundColor: "#0D1F4E", 
+    }, 
+    title: { 
+        fontSize: 20, 
+        fontWeight: "bold", 
+        color: "#FFFFFF", 
+    }, 
+    count: { 
+        fontSize: 12, 
+        color: "#CCFBF1", 
+    }, 
+    empty: { 
+        padding: 40, 
+        alignItems: "center", 
+    }, 
+    emptyText: { 
+        fontSize: 14, 
+        color: "#94A3B8", 
+    }, 
+});

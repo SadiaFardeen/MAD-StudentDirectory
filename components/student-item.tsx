@@ -1,79 +1,52 @@
-
-
-import { Image, StyleSheet, Text, TouchableOpacity, View } from "react-native"; 
-
-import { Student } from "../data/students"; 
+// components/search-bar.tsx 
 
   
 
+import { StyleSheet, TextInput, View } from "react-native"; 
 
-interface StudentItemProps { 
+  
 
-  student: Student; 
+interface SearchBarProps { 
 
-  onPress: (student: Student) => void; 
+  value: string; 
 
-  isSelected: boolean; 
+  onChangeText: (text: string) => void; 
+
+  placeholder?: string;  // the ? means this prop is optional 
 
 } 
 
   
 
-export default function StudentItem({ student, onPress, isSelected }: StudentItemProps) { 
+export default function SearchBar({ value, onChangeText, placeholder }: SearchBarProps) { 
 
   return ( 
 
-    <TouchableOpacity 
+    <View style={styles.container}> 
 
-      style={[styles.row, isSelected && styles.rowSelected]} 
+      <TextInput 
 
-      onPress={() => onPress(student)} 
+        style={styles.input} 
 
-      activeOpacity={0.7} 
+        value={value} 
 
-    > 
+        onChangeText={onChangeText} 
 
-      {/* Avatar image */} 
+        placeholder={placeholder ?? "Search students..."} 
 
-      <Image 
+        placeholderTextColor="#94A3B8" 
 
-        source={{ uri: student.avatarUrl }} 
+        autoCapitalize="none" 
 
-        style={styles.avatar} 
+        autoCorrect={false} 
 
-        resizeMode="cover" 
+        clearButtonMode="while-editing"   // iOS only: shows × button 
+
+        returnKeyType="search" 
 
       /> 
 
-  
-
-      {/* Text content */} 
-
-      <View style={styles.info}> 
-
-        <Text style={styles.name} numberOfLines={1}> 
-
-          {student.name} 
-
-        </Text> 
-
-        <Text style={styles.department} numberOfLines={1}> 
-
-          {student.department} 
-
-        </Text> 
-
-        <Text style={styles.id}>ID: {student.studentId}</Text> 
-
-      </View> 
-
-  
-
-      {/* Chevron indicator */} 
-
-      <Text style={styles.chevron}>{isSelected ? "▲" : "▶"}</Text> 
-
-    </TouchableOpacity> 
+    </View> 
 
   ); 
 
@@ -83,84 +56,33 @@ export default function StudentItem({ student, onPress, isSelected }: StudentIte
 
 const styles = StyleSheet.create({ 
 
-  row: { 
-
-    flexDirection: "row",     
-
-    alignItems: "center",       
-
-    paddingVertical: 12, 
+  container: { 
 
     paddingHorizontal: 16, 
+
+    paddingVertical: 10, 
 
     backgroundColor: "#FFFFFF", 
 
     borderBottomWidth: 1, 
 
-    borderBottomColor: "#F1F5F9", 
+    borderBottomColor: "#E2E8F0", 
 
   }, 
 
-  rowSelected: { 
+  input: { 
 
-    backgroundColor: "#E1F5EE",
+    backgroundColor: "#F1F5F9", 
 
-  }, 
+    borderRadius: 10, 
 
-  avatar: { 
+    paddingHorizontal: 14, 
 
-    width: 52, 
-
-    height: 52, 
-
-    borderRadius: 26,          
-    marginRight: 14, 
-
-  }, 
-
-  info: { 
-
-    flex: 1,                    
-
-  }, 
-
-  name: { 
+    paddingVertical: 10, 
 
     fontSize: 15, 
 
-    fontWeight: "600", 
-
-    color: "#0D1F4E", 
-
-    marginBottom: 2, 
-
-  }, 
-
-  department: { 
-
-    fontSize: 12, 
-
-    color: "#0D9488", 
-
-    marginBottom: 2, 
-
-  }, 
-
-  id: { 
-
-    fontSize: 11, 
-
-    color: "#94A3B8", 
-
-  }, 
-
-  chevron: { 
-
-    fontSize: 12, 
-
-    color: "#CBD5E1", 
-
-    marginLeft: 8, 
+    color: "#1E293B", 
 
   }, 
 
