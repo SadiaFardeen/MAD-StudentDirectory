@@ -1,4 +1,4 @@
-import { FlatList, StyleSheet, Text, View } from "react-native"; 
+import { FlatList, StyleSheet, Text, TouchableOpacity, View } from "react-native"; 
 import StudentItem from "@/components/student-item"; 
 import { Student, STUDENTS } from "@/data/students"; 
 import SearchBar from "@/components/search-bar"; 
@@ -8,16 +8,22 @@ import { useState } from "react";
 export default function HomeScreen() { 
     const [query, setQuery] = useState<string>(""); 
     const [selectedStudent, setSelectedStudent] = useState<Student | null>(null); 
+    const [activeTab, setActiveTab] = useState<string>("All"); 
+
+    const tabs = ["All", "Computer Science", "Software Engineering"]; 
 
     const handleSelect = (student: Student) => { 
         setSelectedStudent((prev) => (prev?.id === student.id ? null : student)); 
     }; 
 
     const filtered = STUDENTS.filter((s) => { 
-        return ( 
+        const matchesSearch = (
             s.name.toLowerCase().includes(query.toLowerCase()) || 
-            s.department.toLowerCase().includes(query.toLowerCase()) 
-        ); 
+            s.department.toLowerCase().includes(query.toLowerCase())
+        );
+        const matchesTab = activeTab === "All" || s.department === activeTab;
+        
+        return matchesSearch && matchesTab; 
     }); 
 
     return ( 
@@ -25,6 +31,24 @@ export default function HomeScreen() {
             <View style={styles.titleBar}> 
                 <Text style={styles.title}>Student Directory</Text> 
             </View> 
+
+            <View style={styles.tabContainer}>
+                {tabs.map((tab) => {
+                    const isActive = activeTab === tab;
+                    return (
+                        <TouchableOpacity 
+                            key={tab} 
+                            style={[styles.tabButton, isActive && styles.activeTabButton]}
+                            onPress={() => {
+                                setActiveTab(tab);
+                                setSelectedStudent(null);
+                            }}
+                        >
+                            <Text style={[styles.tabText, isActive && styles.activeTabText]}>{tab}</Text>
+                        </TouchableOpacity>
+                    );
+                })}
+            </View>
 
             <SearchBar value={query} onChangeText={setQuery} /> 
 
@@ -40,7 +64,7 @@ export default function HomeScreen() {
                 )} 
                 ListEmptyComponent={ 
                     <View style={styles.empty}> 
-                        <Text style={styles.emptyText}>No students match "{query}"</Text> 
+                        <Text style={styles.emptyText}>No students match your criteria</Text> 
                     </View> 
                 } 
             /> 
@@ -88,6 +112,32 @@ const styles = StyleSheet.create({
         fontSize: 12, 
         color: "#CCFBF1", 
     }, 
+    tabContainer: {
+        flexDirection: "row",
+        paddingHorizontal: 12,
+        paddingVertical: 10,
+        gap: 8,
+        backgroundColor: "#FFFFFF",
+    },
+    tabButton: {
+        flex: 1,
+        paddingVertical: 8,
+        borderRadius: 20,
+        backgroundColor: "#F1F5F9",
+        alignItems: "center",
+        justifyContent: "center",
+    },
+    activeTabButton: {
+        backgroundColor: "#0D9488",
+    },
+    tabText: {
+        fontSize: 12,
+        fontWeight: "600",
+        color: "#64748B",
+    },
+    activeTabText: {
+        color: "#FFFFFF",
+    },
     empty: { 
         padding: 40, 
         alignItems: "center", 
